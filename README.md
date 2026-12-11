@@ -42,6 +42,11 @@ one turn of the assistant (`api.addAssistantTurn(fn)`). They are optional member
 and `api.lib.readerAllowed(url)` answer which project of the workspace a host belongs to and whether the
 reading window may open a URL.
 
+A plugin ships its strings in other languages (`capabilities.has('translations')`): the manifest's
+`translations` (`{ "ar": "i18n/ar.json" }`) or `api.addTranslations(lang, { "English text": "translation" })`,
+and `api.lib.t(text, vars)` where a value goes into a text. A manifest `label` may be written per language
+(`PerLanguage`: `{ en: "Example", ar: "مثال" }`, `en` required).
+
 The contract and the lifecycle (require, activate, install, configure) are documented in the
 dashboard's `core/workspace-app/PLUGINS.md`.
 

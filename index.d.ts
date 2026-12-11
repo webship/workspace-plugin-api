@@ -179,6 +179,9 @@ export interface RunnerRequest {
 export type RunnerAnswer = Omit<ScreenStart, 'needsRunner' | 'job'> | null;
 
 /** The shared helpers the dashboard lends every plugin. */
+/** A text written per language: `{ en: "Sales", ar: "المبيعات" }`. `en` is required: it is the text the code reads. */
+export type PerLanguage = { en: string } & Record<string, string>;
+
 export interface PluginLib {
   esc: (s: unknown) => string;
   humanSize: (bytes: number) => string;
@@ -236,6 +239,15 @@ export interface PluginLib {
   LINGER_MARK: string;
   /** A path with ~ for the home folder. */
   tildePath: (p: string) => string;
+  /**
+   * The dashboard's languages. `t(text, vars)` is the English `text` in the language the page is drawn in,
+   * its `{names}` filled from `vars` (the text itself when there is no translation); `currentLanguage()`
+   * that language's code ('en', 'ar'); `dirOf(code)` 'ltr' or 'rtl'. Absent on a dashboard without
+   * `capabilities.has('translations')`.
+   */
+  t?: (text: string, vars?: Record<string, unknown>) => string;
+  currentLanguage?: () => string;
+  dirOf?: (code: string) => 'ltr' | 'rtl';
   /** The list helpers a plugin's own list page draws with: readPageState(req), paginate(list, state), SORTS, defaultSort(), listControlsHtml(url, target, state, noun), listPagerHtml(url, target, page, state, noun). */
   lists: { readPageState: (req: unknown, list?: unknown) => PageState; paginate: (list: unknown[], state: PageState) => { slice: any[]; page: number; pages: number; total: number }; SORTS: Record<string, { cmp: (a: any, b: any) => number }>; defaultSort: () => string; listControlsHtml: (url: string, target: string, state: PageState, noun: string, extra?: Html, hidden?: Html, opts?: Record<string, unknown>) => Html; listPagerHtml: (url: string, target: string, page: unknown, state: PageState, noun: string) => Html };
   /** The project of this workspace a URL or host name belongs to, or null. Absent on an older dashboard. */
@@ -284,7 +296,7 @@ export interface PluginApi {
    * Names so far: `row-menu-body` (a row-menu function may answer a `RowMenuBody`), `runner` (`addRunner`),
    * `screens-panel` (`addScreensPanel`), `scripts` (`addScript` and the manifest's `js`), `uploads` (`addUpload`),
    * `assistant-turn` (`addAssistantTurn`), `screens-only` (commands run in screen sessions only), `settings-family`
-   * (the manifest's `family` and `summary`).
+   * (the manifest's `family` and `summary`), `translations` (`addTranslations`, `lib.t` and the manifest's `translations`).
    */
   capabilities?: ReadonlySet<string>;
   /** Whether `config.workspaces` includes that workspace (an empty list means all). */
@@ -360,6 +372,13 @@ export interface PluginApi {
    * posted and answers a paragraph or ''. Absent on a dashboard without `capabilities.has('assistant-turn')`.
    */
   addAssistantTurn?: (fn: (ctx: { body: Record<string, any>; message: string }) => Promise<string> | string) => void;
+  /**
+   * The plugin's strings in one language (a lowercase code: 'ar'): `{ "English text": "translation" }`, the
+   * English being the text the plugin draws. A page in that language swaps a text, title, aria-label,
+   * placeholder or alt whose whole text is an entry; `lib.t` looks one up where a value goes into it. The
+   * core's own entry wins over a plugin's. Absent on a dashboard without `capabilities.has('translations')`.
+   */
+  addTranslations?: (lang: string, strings: Record<string, string>) => void;
   /** A plugin that owns a workspace folder's page (the graphs workspace): its list section, the count on the home card, and whether the files-page actions and the New-folder form stay away from it. */
   addWorkspaceView: (key: string, view: { listHtml?: (state: PageState) => Html; count?: () => number; noFilesActions?: boolean; noNewForm?: boolean }) => void;
 }
@@ -381,7 +400,8 @@ export interface ForgeSpec {
 export interface WorkspacePluginManifest {
   /** Lowercase letters, digits and hyphens: the settings key and the route namespace. */
   name: string;
-  label?: string;
+  /** Its name in Settings; per language (`{ en: "Example", ar: "مثال" }`, `en` required) on a dashboard with `capabilities.has('translations')`. */
+  label?: string | PerLanguage;
   /** core/config/<file>, the plugin's own settings. */
   settingsFile?: string;
   /** A template of it, in the package. */
@@ -417,6 +437,11 @@ export interface WorkspacePluginManifest {
   css?: string[];
   /** Browser scripts loaded on every page after the dashboard's own (needs a dashboard with the `scripts` capability). */
   js?: string[];
+  /**
+   * A catalog file per language, inside the package: `{ "ar": "i18n/ar.json" }`, each `{ "English text":
+   * "translation" }` (what `addTranslations` does). Read by a dashboard with `capabilities.has('translations')`.
+   */
+  translations?: Record<string, string>;
   /**
    * Where Settings lists the plugin. Without it the dashboard infers a family from the plugin's name and
    * what it ships. Read by a dashboard with `capabilities.has('settings-family')`.
