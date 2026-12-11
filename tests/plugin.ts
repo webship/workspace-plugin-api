@@ -32,6 +32,18 @@ export const engineManifest: WorkspacePluginManifest = {
   commands: { types: ['sites'], files: ['commands/cmd-tools-example-db.sh'] },
 };
 
+// A plugin that ships its strings in other languages: a catalog per language, and lib.t where a value goes in.
+export const translatedManifest: WorkspacePluginManifest = {
+  name: 'example-tracker',
+  label: { en: 'Example tracker', ar: 'متتبع المثال' },
+  translations: { ar: 'i18n/ar.json' },
+};
+export function translated(api: PluginApi): Html {
+  if (api.capabilities?.has('translations') && api.addTranslations) api.addTranslations('ar', { 'Work items': 'عناصر العمل' });
+  const t = api.lib.t || ((s: string) => s);
+  return `<span title="${api.lib.esc(t('Work items'))}">${api.lib.esc(t('{count} work items', { count: 3 }))}</span> ${api.lib.dirOf ? api.lib.dirOf(api.lib.currentLanguage ? api.lib.currentLanguage() : 'en') : 'ltr'}`;
+}
+
 function rowMenu(lib: PluginLib, ctx: RowContext): RowMenuAnswer {
   if (!ctx.allowed.has('example')) return null;
   return {
