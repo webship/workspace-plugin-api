@@ -1,5 +1,9 @@
 # @webship.co/workspace-plugin-api
 
+<!-- links:start -->
+**Links:** [npm](https://www.npmjs.com/package/@webship.co/workspace-plugin-api) · [GitHub](https://github.com/webship/workspace-plugin-api) · [Issues](https://github.com/webship/workspace-plugin-api/issues) · [Releases](https://github.com/webship/workspace-plugin-api/releases) · [Webship Workspace](https://webship.co/docs/webship-workspace/1.0.x)
+<!-- links:end -->
+
 The TypeScript types of the Webship Workspace dashboard's plugin api — what `register(api)` is
 handed — and of the `workspacePlugin` manifest a plugin package declares in its `package.json`.
 Types only: the dashboard defines the api in `core/workspace-app/plugin-loader.js`, and this package
@@ -53,6 +57,14 @@ dashboard's `core/workspace-app/PLUGINS.md`.
 The manifest's `family` (`platforms`, `folders`, `ai`, `hosting`, `forges`, `containers`, `databases`, `features`) and
 `summary` (one line) say where Settings lists a plugin and what it shows under its name, on a dashboard
 with `capabilities.has('settings-family')`. Both are optional.
+
+## Install
+
+```bash
+npm install --save-dev @webship.co/workspace-plugin-api
+```
+
+In a plugin package written in TypeScript: types only, nothing runs from it.
 
 ## Development
 
